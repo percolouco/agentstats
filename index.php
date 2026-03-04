@@ -12,9 +12,10 @@
 <body>
 
 <!-- Navbar -->
-<nav class="navbar navbar-dark bg-dark px-4">
+<nav class="navbar navbar-dark px-4" style="background:#0d1117;border-bottom:1px solid #30363d">
     <span class="navbar-brand mb-0 h1">
         <i class="bi bi-bar-chart-fill me-2 text-info"></i>AgentStats
+        <small class="text-muted fw-normal fs-6 ms-2">OpenClaw Token Dashboard</small>
     </span>
     <span class="text-muted small" id="last-updated"></span>
 </nav>
@@ -27,36 +28,42 @@
         <span id="error-msg"></span>
     </div>
 
-    <!-- Skeleton / Loading -->
+    <!-- Loading -->
     <div id="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-info mb-3" role="status"></div>
         <p>Chargement des statistiques…</p>
     </div>
 
-    <!-- Dashboard principal -->
+    <!-- Dashboard -->
     <div id="dashboard" class="d-none">
 
-        <!-- Cards agents -->
+        <!-- Résumé global -->
+        <div class="row g-2 mb-4 align-items-center px-1 py-2 rounded"
+             style="background:#1c2128;border:1px solid #30363d"
+             id="global-summary">
+        </div>
+
+        <!-- Cards par agent -->
         <div class="row g-3 mb-4" id="agent-cards"></div>
 
         <!-- Graphiques -->
         <div class="row g-3 mb-4">
-            <div class="col-lg-6">
-                <div class="card bg-dark border-secondary h-100">
-                    <div class="card-header text-info border-secondary">
+            <div class="col-lg-7">
+                <div class="card h-100">
+                    <div class="card-header text-info">
                         <i class="bi bi-bar-chart me-2"></i>Tokens par agent
                     </div>
                     <div class="card-body">
-                        <canvas id="chart-tokens" height="160"></canvas>
+                        <canvas id="chart-tokens" height="150"></canvas>
                     </div>
                 </div>
             </div>
-            <div class="col-lg-6">
-                <div class="card bg-dark border-secondary h-100">
-                    <div class="card-header text-info border-secondary">
-                        <i class="bi bi-currency-dollar me-2"></i>Coût estimé par agent (USD)
+            <div class="col-lg-5">
+                <div class="card h-100">
+                    <div class="card-header text-info">
+                        <i class="bi bi-pie-chart me-2"></i>Répartition des coûts
                     </div>
-                    <div class="card-body">
+                    <div class="card-body d-flex align-items-center justify-content-center">
                         <canvas id="chart-cost" height="160"></canvas>
                     </div>
                 </div>
@@ -64,16 +71,16 @@
         </div>
 
         <!-- Tableau sessions -->
-        <div class="card bg-dark border-secondary">
-            <div class="card-header border-secondary d-flex justify-content-between align-items-center">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
                 <span class="text-info">
                     <i class="bi bi-list-ul me-2"></i>Historique des sessions
                 </span>
-                <div>
-                    <select id="filter-agent" class="form-select form-select-sm bg-dark text-light border-secondary" style="width:auto;display:inline-block">
-                        <option value="">Tous les agents</option>
-                    </select>
-                </div>
+                <select id="filter-agent"
+                        class="form-select form-select-sm"
+                        style="width:auto;display:inline-block">
+                    <option value="">Tous les agents</option>
+                </select>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
@@ -84,12 +91,12 @@
                                 <th>Date</th>
                                 <th>Durée</th>
                                 <th>Modèle</th>
-                                <th class="text-end">Tokens input</th>
-                                <th class="text-end">Tokens output</th>
-                                <th class="text-end">Cache</th>
-                                <th class="text-end">Total</th>
+                                <th class="text-end" title="Nouveaux tokens envoyés (hors cache)">Input ⓘ</th>
+                                <th class="text-end">Output</th>
+                                <th class="text-end" title="Tokens relus depuis le cache Anthropic">Cache read ⓘ</th>
+                                <th class="text-end" title="Contexte total = input + cache read + cache write">Contexte ⓘ</th>
                                 <th class="text-end">Coût USD</th>
-                                <th class="text-end">Messages</th>
+                                <th class="text-end">Msgs</th>
                             </tr>
                         </thead>
                         <tbody id="sessions-tbody"></tbody>
@@ -99,7 +106,7 @@
         </div>
 
     </div><!-- /dashboard -->
-</div><!-- /container -->
+</div>
 
 <script src="assets/app.js"></script>
 </body>

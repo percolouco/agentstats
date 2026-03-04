@@ -31,12 +31,13 @@ function parseSession(string $filepath): ?array {
     $sessionInfo  = null;
     $model        = null;
     $provider     = null;
-    $totalInput   = 0;
-    $totalOutput  = 0;
-    $totalCache   = 0;
-    $totalCost    = 0.0;
-    $messageCount = 0;
-    $lastTimestamp = null;
+    $totalInput      = 0;
+    $totalOutput     = 0;
+    $totalCacheRead  = 0;
+    $totalCacheWrite = 0;
+    $totalCost       = 0.0;
+    $messageCount    = 0;
+    $lastTimestamp   = null;
 
     foreach ($lines as $line) {
         $obj = json_decode($line, true);
@@ -57,10 +58,11 @@ function parseSession(string $filepath): ?array {
                 $msg = $obj['message'] ?? [];
                 if (($msg['role'] ?? '') === 'assistant' && isset($msg['usage'])) {
                     $usage = $msg['usage'];
-                    $totalInput  += $usage['input']  ?? 0;
-                    $totalOutput += $usage['output'] ?? 0;
-                    $totalCache  += ($usage['cacheRead'] ?? 0) + ($usage['cacheWrite'] ?? 0);
-                    $totalCost   += $usage['cost']['total'] ?? 0.0;
+                    $totalInput      += $usage['input']      ?? 0;
+                    $totalOutput     += $usage['output']     ?? 0;
+                    $totalCacheRead  += $usage['cacheRead']  ?? 0;
+                    $totalCacheWrite += $usage['cacheWrite'] ?? 0;
+                    $totalCost       += $usage['cost']['total'] ?? 0.0;
                     $messageCount++;
 
                     // Récupère le modèle depuis le message si dispo
@@ -96,10 +98,14 @@ function parseSession(string $filepath): ?array {
         'model'        => $model,
         'provider'     => $provider,
         'tokens'       => [
-            'input'  => $totalInput,
-            'output' => $totalOutput,
-            'cache'  => $totalCache,
-            'total'  => $totalInput + $totalOutput,
+            'input'      => $totalInput,
+            'output'     => $totalOutput,
+            'cacheRead'  => $totalCacheRead,
+            'cacheWrite' => $totalCacheWrite,
+            'cache'      => $totalCacheRead + $totalCacheWrite,
+            // context = tout ce qui a été envoyé au modèle (nouveau + depuis cache)
+            'context'    => $totalInput + $totalCacheRead + $totalCacheWrite,
+            'total'      => $totalInput + $totalOutput,
         ],
         'cost'         => round($totalCost, 6),
         'messages'     => $messageCount,
@@ -113,13 +119,14 @@ function getAgentStats(string $agentId, string $agentName): array {
     $sessionsDir = AGENTS_BASE_DIR . '/' . $agentId . '/sessions';
     $files = glob($sessionsDir . '/*.jsonl');
 
-    $sessions      = [];
-    $totalInput    = 0;
-    $totalOutput   = 0;
-    $totalCache    = 0;
-    $totalCost     = 0.0;
-    $totalMessages = 0;
-    $models        = [];
+    $sessions        = [];
+    $totalInput      = 0;
+    $totalOutput     = 0;
+    $totalCacheRead  = 0;
+    $totalCacheWrite = 0;
+    $totalCost       = 0.0;
+    $totalMessages   = 0;
+    $models          = [];
 
     if ($files) {
         // Trie par date de modification (plus récent en premier)
@@ -132,12 +139,13 @@ function getAgentStats(string $agentId, string $agentName): array {
             $session = parseSession($file);
             if (!$session) continue;
 
-            $sessions[]     = $session;
-            $totalInput    += $session['tokens']['input'];
-            $totalOutput   += $session['tokens']['output'];
-            $totalCache    += $session['tokens']['cache'];
-            $totalCost     += $session['cost'];
-            $totalMessages += $session['messages'];
+            $sessions[]      = $session;
+            $totalInput      += $session['tokens']['input'];
+            $totalOutput     += $session['tokens']['output'];
+            $totalCacheRead  += $session['tokens']['cacheRead'];
+            $totalCacheWrite += $session['tokens']['cacheWrite'];
+            $totalCost       += $session['cost'];
+            $totalMessages   += $session['messages'];
 
             if ($session['model']) {
                 $models[$session['model']] = ($models[$session['model']] ?? 0) + 1;
@@ -155,10 +163,13 @@ function getAgentStats(string $agentId, string $agentName): array {
         'model'    => $primaryModel,
         'models'   => $models,
         'totals'   => [
-            'input'    => $totalInput,
-            'output'   => $totalOutput,
-            'cache'    => $totalCache,
-            'total'    => $totalInput + $totalOutput,
+            'input'      => $totalInput,
+            'output'     => $totalOutput,
+            'cacheRead'  => $totalCacheRead,
+            'cacheWrite' => $totalCacheWrite,
+            'cache'      => $totalCacheRead + $totalCacheWrite,
+            'context'    => $totalInput + $totalCacheRead + $totalCacheWrite,
+            'total'      => $totalInput + $totalOutput,
             'cost'     => round($totalCost, 4),
             'messages' => $totalMessages,
             'sessions' => count($sessions),
