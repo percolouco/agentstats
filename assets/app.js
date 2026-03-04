@@ -57,7 +57,8 @@ function renderAgentCards(agents) {
 
         container.innerHTML += `
         <div class="col-12 col-md-6 col-xl-4">
-          <div class="card bg-dark border-secondary agent-card ${agentCardClass(agent.name)} h-100">
+          <a href="agent.php?id=${agent.id}" class="text-decoration-none">
+          <div class="card bg-dark border-secondary agent-card ${agentCardClass(agent.name)} h-100" style="cursor:pointer">
             <div class="card-body">
 
               <!-- Header -->
@@ -121,6 +122,7 @@ function renderAgentCards(agents) {
 
             </div>
           </div>
+          </a>
         </div>`;
     });
 }
