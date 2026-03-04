@@ -38,10 +38,13 @@ AgentStats lit directement les fichiers JSONL de sessions OpenClaw et affiche :
 
 ```bash
 cd /home/perco/projects/agentstats
-php -S localhost:8080
+# Lancer sur 0.0.0.0 pour accès réseau local (port 9000 — port 8080 réservé à Nextcloud)
+nohup php -S 0.0.0.0:9000 -t /home/perco/projects/agentstats/ > /tmp/agentstats-php.log 2>&1 &
 ```
 
-Ouvrir dans le navigateur : [http://localhost:8080](http://localhost:8080)
+Ouvrir dans le navigateur : [http://192.168.1.29:9000](http://192.168.1.29:9000)
+
+> **Note** : Le port 8080 est utilisé par Nextcloud sur ce serveur. AgentStats tourne sur le **port 9000**.
 
 ### En production (nginx/apache)
 
