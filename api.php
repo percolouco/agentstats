@@ -17,6 +17,7 @@ const AGENTS = [
     'assistant' => 'Albert',
     'luca'      => 'Luca',
     'clara'     => 'Clara',
+    'qwen'      => 'Qwen',
 ];
 
 // ─── Fonctions ───────────────────────────────────────────────────────────────
@@ -196,11 +197,11 @@ try {
 
         case 'all':
         default:
-            $result = [];
+            $agents = [];
             foreach (AGENTS as $id => $name) {
-                $result[] = getAgentStats($id, $name);
+                $agents[] = getAgentStats($id, $name);
             }
-            echo json_encode($result, JSON_PRETTY_PRINT);
+            echo json_encode(['agents' => $agents], JSON_PRETTY_PRINT);
             break;
     }
 } catch (Throwable $e) {

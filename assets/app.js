@@ -7,6 +7,7 @@ const AGENT_COLORS = {
     albert: '#58a6ff',
     luca:   '#3fb950',
     clara:  '#d2a8ff',
+    qwen:   '#fb923c',
 };
 
 // ─── Utilitaires ──────────────────────────────────────────────────────────────
@@ -32,10 +33,11 @@ const costClass = cost => {
     if (cost < 0.20) return 'cost-medium';
     return 'cost-high';
 };
-const agentBadge = id => ({
+const agentBadgeClass = id => ({
     assistant: 'badge-albert',
     luca:      'badge-luca',
-    clara:     'badge-clara'
+    clara:     'badge-clara',
+    qwen:      'badge-qwen',
 }[id] || '');
 const agentCardClass = name => `agent-${name.toLowerCase()}`;
 const agentColor = name => AGENT_COLORS[name.toLowerCase()] || '#8b949e';
@@ -47,7 +49,6 @@ function renderAgentCards(agents) {
     const container = document.getElementById('agent-cards');
     container.innerHTML = '';
 
-    // Totaux globaux pour les pourcentages
     const grandCost = agents.reduce((s, a) => s + a.totals.cost, 0);
 
     agents.forEach(agent => {
@@ -56,74 +57,69 @@ function renderAgentCards(agents) {
         const pct = grandCost > 0 ? ((t.cost / grandCost) * 100).toFixed(0) : 0;
 
         container.innerHTML += `
-        <div class="col-12 col-md-6 col-xl-4">
-          <a href="agent.php?id=${agent.id}" class="text-decoration-none">
-          <div class="card bg-dark border-secondary agent-card ${agentCardClass(agent.name)} h-100" style="cursor:pointer">
-            <div class="card-body">
+        <a href="agent.php?id=${agent.id}" class="block no-underline">
+          <div class="bg-gray-800 border border-gray-700 rounded-lg p-4 h-full cursor-pointer hover:-translate-y-0.5 transition-transform agent-card ${agentCardClass(agent.name)}">
 
-              <!-- Header -->
-              <div class="d-flex justify-content-between align-items-start mb-3">
-                <div>
-                  <h5 class="mb-1" style="color:${color}">${agent.name}</h5>
-                  <span class="badge-model">${shortModel(agent.model)}</span>
-                </div>
-                <div class="text-end">
-                  <div class="stat-label">Sessions</div>
-                  <div class="fw-bold fs-5" style="color:${color}">${t.sessions}</div>
-                </div>
+            <!-- Header -->
+            <div class="flex justify-between items-start mb-3">
+              <div>
+                <h5 class="text-base font-bold mb-1" style="color:${color}">${agent.name}</h5>
+                <span class="badge-model">${shortModel(agent.model)}</span>
               </div>
-
-              <!-- Tokens -->
-              <div class="row g-2 mb-2">
-                <div class="col-6">
-                  <div class="stat-label">Input (new)</div>
-                  <div class="stat-value">${fmt(t.input)}</div>
-                </div>
-                <div class="col-6">
-                  <div class="stat-label">Output</div>
-                  <div class="stat-value">${fmt(t.output)}</div>
-                </div>
+              <div class="text-right">
+                <div class="stat-label">Sessions</div>
+                <div class="text-xl font-bold" style="color:${color}">${t.sessions}</div>
               </div>
-              <div class="row g-2 mb-3">
-                <div class="col-6">
-                  <div class="stat-label">Cache read</div>
-                  <div class="stat-sub">${fmt(t.cacheRead)}</div>
-                </div>
-                <div class="col-6">
-                  <div class="stat-label">Cache write</div>
-                  <div class="stat-sub">${fmt(t.cacheWrite)}</div>
-                </div>
-              </div>
-
-              <!-- Context total -->
-              <div class="mb-3 px-2 py-2 rounded" style="background:#1c2128">
-                <div class="d-flex justify-content-between">
-                  <span class="stat-label">Contexte total envoyé</span>
-                  <span class="fw-semibold text-light">${fmt(t.context)}</span>
-                </div>
-                <div class="d-flex justify-content-between mt-1">
-                  <span class="stat-label">Messages AI</span>
-                  <span class="text-muted">${fmt(t.messages)}</span>
-                </div>
-              </div>
-
-              <!-- Coût -->
-              <hr class="border-secondary my-2">
-              <div class="d-flex justify-content-between align-items-center">
-                <div>
-                  <div class="stat-label">Coût estimé</div>
-                  <div class="cost-value ${costClass(t.cost)}">${fmtCost(t.cost)}</div>
-                </div>
-                <div class="text-end">
-                  <div class="stat-label">Part du coût total</div>
-                  <div class="fw-bold" style="color:${color}">${pct}%</div>
-                </div>
-              </div>
-
             </div>
+
+            <!-- Tokens -->
+            <div class="grid grid-cols-2 gap-2 mb-2">
+              <div>
+                <div class="stat-label">Input (new)</div>
+                <div class="stat-value">${fmt(t.input)}</div>
+              </div>
+              <div>
+                <div class="stat-label">Output</div>
+                <div class="stat-value">${fmt(t.output)}</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mb-3">
+              <div>
+                <div class="stat-label">Cache read</div>
+                <div class="stat-sub">${fmt(t.cacheRead)}</div>
+              </div>
+              <div>
+                <div class="stat-label">Cache write</div>
+                <div class="stat-sub">${fmt(t.cacheWrite)}</div>
+              </div>
+            </div>
+
+            <!-- Context total -->
+            <div class="bg-gray-900/60 rounded px-3 py-2 mb-3">
+              <div class="flex justify-between">
+                <span class="stat-label">Contexte total envoyé</span>
+                <span class="font-semibold text-gray-100 text-sm">${fmt(t.context)}</span>
+              </div>
+              <div class="flex justify-between mt-1">
+                <span class="stat-label">Messages AI</span>
+                <span class="text-gray-400 text-sm">${fmt(t.messages)}</span>
+              </div>
+            </div>
+
+            <!-- Coût -->
+            <div class="border-t border-gray-700 pt-3 flex justify-between items-center">
+              <div>
+                <div class="stat-label">Coût estimé</div>
+                <div class="cost-value ${costClass(t.cost)}">${fmtCost(t.cost)}</div>
+              </div>
+              <div class="text-right">
+                <div class="stat-label">Part du total</div>
+                <div class="font-bold text-sm" style="color:${color}">${pct}%</div>
+              </div>
+            </div>
+
           </div>
-          </a>
-        </div>`;
+        </a>`;
     });
 }
 
@@ -188,7 +184,7 @@ function renderCharts(agents) {
             datasets: [{
                 data: agents.map(a => a.totals.cost),
                 backgroundColor: colors.map(c => c + 'cc'),
-                borderColor: '#161b22',
+                borderColor: '#1f2937',
                 borderWidth: 3,
             }]
         },
@@ -217,22 +213,22 @@ function renderSessions(filterAgent = '') {
         : allSessions;
 
     if (!sessions.length) {
-        tbody.innerHTML = `<tr><td colspan="10" class="text-center text-muted py-4">Aucune session</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" class="text-center text-gray-500 py-8">Aucune session</td></tr>`;
         return;
     }
 
     tbody.innerHTML = sessions.map(s => `
-        <tr>
-            <td><span class="session-agent-badge ${agentBadge(s.agentId)}">${s.agentName}</span></td>
-            <td class="text-muted small">${fmtDate(s.timestamp)}</td>
-            <td class="text-muted">${fmtDuration(s.duration)}</td>
-            <td><span class="badge-model">${shortModel(s.model)}</span></td>
-            <td class="text-end">${fmt(s.tokens?.input)}</td>
-            <td class="text-end">${fmt(s.tokens?.output)}</td>
-            <td class="text-end text-muted small">${fmt(s.tokens?.cacheRead)}</td>
-            <td class="text-end fw-semibold">${fmt(s.tokens?.context)}</td>
-            <td class="text-end ${costClass(s.cost)}">${fmtCost(s.cost)}</td>
-            <td class="text-end text-muted">${s.messages ?? 0}</td>
+        <tr class="border-b border-gray-700/50 hover:bg-gray-700/30 transition-colors">
+            <td class="px-4 py-2"><span class="session-agent-badge ${agentBadgeClass(s.agentId)}">${s.agentName}</span></td>
+            <td class="px-4 py-2 text-gray-400 text-xs">${fmtDate(s.timestamp)}</td>
+            <td class="px-4 py-2 text-gray-400 text-sm">${fmtDuration(s.duration)}</td>
+            <td class="px-4 py-2"><span class="badge-model">${shortModel(s.model)}</span></td>
+            <td class="px-4 py-2 text-right text-sm">${fmt(s.tokens?.input)}</td>
+            <td class="px-4 py-2 text-right text-sm">${fmt(s.tokens?.output)}</td>
+            <td class="px-4 py-2 text-right text-gray-400 text-xs">${fmt(s.tokens?.cacheRead)}</td>
+            <td class="px-4 py-2 text-right font-semibold text-sm">${fmt(s.tokens?.context)}</td>
+            <td class="px-4 py-2 text-right text-sm ${costClass(s.cost)}">${fmtCost(s.cost)}</td>
+            <td class="px-4 py-2 text-right text-gray-400 text-sm">${s.messages ?? 0}</td>
         </tr>`).join('');
 }
 
@@ -260,21 +256,21 @@ function renderGlobalSummary(agents) {
     const el = document.getElementById('global-summary');
     if (!el) return;
     el.innerHTML = `
-        <div class="col-auto">
+        <div class="flex items-center gap-2">
             <span class="stat-label">Total sessions</span>
-            <span class="fw-bold text-light ms-2">${totalSess}</span>
+            <span class="font-bold text-gray-100 ml-1">${totalSess}</span>
         </div>
-        <div class="col-auto">
+        <div class="flex items-center gap-2">
             <span class="stat-label">Contexte envoyé</span>
-            <span class="fw-bold text-info ms-2">${fmt(totalContext)}</span>
+            <span class="font-bold text-cyan-400 ml-1">${fmt(totalContext)}</span>
         </div>
-        <div class="col-auto">
+        <div class="flex items-center gap-2">
             <span class="stat-label">Tokens générés</span>
-            <span class="fw-bold text-light ms-2">${fmt(totalOut)}</span>
+            <span class="font-bold text-gray-100 ml-1">${fmt(totalOut)}</span>
         </div>
-        <div class="col-auto">
+        <div class="flex items-center gap-2">
             <span class="stat-label">Coût total</span>
-            <span class="fw-bold text-warning ms-2">${fmtCost(totalCost)}</span>
+            <span class="font-bold text-yellow-400 ml-1">${fmtCost(totalCost)}</span>
         </div>`;
 }
 
@@ -284,8 +280,9 @@ async function loadData() {
     try {
         const res = await fetch('api.php?action=all&_=' + Date.now());
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const agents = await res.json();
-        if (agents.error) throw new Error(agents.error);
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        const agents = data.agents;
 
         // Prépare sessions (agrégat de tous les agents)
         allSessions = [];
@@ -305,14 +302,14 @@ async function loadData() {
         }
         renderSessions(document.getElementById('filter-agent').value);
 
-        document.getElementById('loading').classList.add('d-none');
-        document.getElementById('dashboard').classList.remove('d-none');
+        document.getElementById('loading').classList.add('hidden');
+        document.getElementById('dashboard').classList.remove('hidden');
         document.getElementById('last-updated').textContent =
             'Mis à jour ' + new Date().toLocaleTimeString('fr-FR');
 
     } catch (err) {
-        document.getElementById('loading').classList.add('d-none');
-        document.getElementById('error-banner').classList.remove('d-none');
+        document.getElementById('loading').classList.add('hidden');
+        document.getElementById('error-banner').classList.remove('hidden');
         document.getElementById('error-msg').textContent = err.message;
         console.error(err);
     }

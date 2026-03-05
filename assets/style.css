@@ -1,50 +1,8 @@
-/* AgentStats - Dark theme */
+/* AgentStats — Custom dark theme (Tailwind + overrides) */
 
-body {
-    background-color: #0d1117;
-    color: #c9d1d9;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-}
-
-.navbar {
-    border-bottom: 1px solid #30363d;
-}
-
-.card {
-    background-color: #161b22 !important;
-    border-color: #30363d !important;
-}
-
-.card-header {
-    background-color: #1c2128 !important;
-    border-color: #30363d !important;
-    font-weight: 600;
-    font-size: 0.9rem;
-}
-
-.table-dark {
-    --bs-table-bg: #161b22;
-    --bs-table-hover-bg: #1c2128;
-    --bs-table-border-color: #30363d;
-}
-
-.table th {
-    font-size: 0.78rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: #8b949e;
-    border-bottom-color: #30363d !important;
-}
-
-.table td {
-    font-size: 0.85rem;
-    vertical-align: middle;
-    border-color: #21262d !important;
-}
-
-/* Agent cards */
+/* ── Agent cards ─────────────────────────────────────────────────────────── */
 .agent-card {
-    border-left: 4px solid;
+    border-left: 4px solid transparent;
     transition: transform 0.15s ease;
 }
 .agent-card:hover {
@@ -53,7 +11,9 @@ body {
 .agent-albert  { border-left-color: #58a6ff; }
 .agent-luca    { border-left-color: #3fb950; }
 .agent-clara   { border-left-color: #d2a8ff; }
+.agent-qwen    { border-left-color: #fb923c; }
 
+/* ── Typography helpers ──────────────────────────────────────────────────── */
 .stat-label {
     font-size: 0.72rem;
     text-transform: uppercase;
@@ -72,6 +32,7 @@ body {
     color: #8b949e;
 }
 
+/* ── Model badge ─────────────────────────────────────────────────────────── */
 .badge-model {
     font-size: 0.7rem;
     font-weight: 500;
@@ -80,37 +41,38 @@ body {
     border: 1px solid #30363d;
     padding: 2px 8px;
     border-radius: 20px;
+    white-space: nowrap;
 }
 
+/* ── Cost colors ─────────────────────────────────────────────────────────── */
 .cost-value {
     font-size: 1.4rem;
     font-weight: 700;
 }
 
-/* Couleurs de coût */
 .cost-low    { color: #3fb950; }
 .cost-medium { color: #d29922; }
 .cost-high   { color: #f85149; }
 
-/* Sessions table */
+/* ── Session agent badges ─────────────────────────────────────────────────── */
 .session-agent-badge {
     font-size: 0.75rem;
     padding: 2px 8px;
     border-radius: 12px;
     font-weight: 600;
+    white-space: nowrap;
 }
 .badge-albert { background-color: #1f3a5a; color: #58a6ff; }
 .badge-luca   { background-color: #1a3a25; color: #3fb950; }
 .badge-clara  { background-color: #2d1f4a; color: #d2a8ff; }
+.badge-qwen   { background-color: #3a2010; color: #fb923c; }
 
-.form-select {
-    background-color: #161b22 !important;
-    color: #c9d1d9 !important;
-    border-color: #30363d !important;
-    font-size: 0.82rem;
+/* ── Table rows ──────────────────────────────────────────────────────────── */
+#sessions-tbody tr:last-child td {
+    border-bottom: none;
 }
 
-/* Responsive */
+/* ── Responsive ──────────────────────────────────────────────────────────── */
 @media (max-width: 768px) {
     .stat-value { font-size: 1.1rem; }
     .cost-value { font-size: 1.1rem; }
